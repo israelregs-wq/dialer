@@ -12,1008 +12,1858 @@
     <meta name="apple-mobile-web-app-title" content="חייגן תיקיות">
     <title>חייגן תיקיות - חיוג מהיר וווטסאפ</title>
 
-    <!-- Google Fonts: Heebo for crisp, high-legibility Hebrew -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <style>
-        /* Base typography and high-contrast styling */
+        /* =========================================================
+           Design Tokens & Dynamic Text Scaling (Zero Dependencies)
+           ========================================================= */
         :root {
-            --btn-font-size: 32px; /* Default 60cm readability */
-            --btn-sub-size: 18px;
+            --bg-page: #F1F5F9;
+            --bg-card: #FFFFFF;
+            --bg-header: #0F172A;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --border-subtle: #CBD5E1;
+
+            /* Default: גדול מאוד (38px) for 60cm readability */
+            --btn-font-size: 38px;
+            --folder-font-size: 48px;
+            --contact-font-size: 48px;
+            --btn-sub-size: 20px;
+            --btn-min-h: 130px;
+            --btn-pad: 22px;
+            --icon-box-size: 72px;
+            --contact-icon-box: 84px;
+            --icon-svg-size: 42px;
         }
 
-        body {
-            font-family: 'Heebo', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #F1F5F9;
-            color: #0F172A;
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: contain;
         }
 
-        /* Dynamic 60cm+ readable text classes */
-        .readable-title {
-            font-size: var(--btn-font-size);
-            line-height: 1.15;
-            font-weight: 800;
+        button, input, select {
+            font-family: inherit;
         }
 
-        .readable-sub {
-            font-size: var(--btn-sub-size);
-            line-height: 1.2;
-            font-weight: 700;
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
         }
 
-        /* Tactile button press feedback */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding-bottom: 36px;
+        }
+
+        /* Tactile feedback */
         .tactile-btn {
-            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+            transition: transform 0.1s ease, opacity 0.15s ease, background-color 0.15s ease;
         }
         .tactile-btn:active {
             transform: scale(0.97);
         }
 
-        /* Toast animation */
-        @keyframes slideUp {
-            from { opacity: 0; transform: translate(-50%, 24px); }
-            to { opacity: 1; transform: translate(-50%, 0); }
+        /* =========================================================
+           Headers & Navigation
+           ========================================================= */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background-color: var(--bg-header);
+            color: #FFFFFF;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
-        .toast-animate {
-            animation: slideUp 0.25s ease-out forwards;
+
+        .top-header h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+        }
+
+        .header-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #FFFFFF;
+            background-color: #334155;
+            border: 2px solid #64748B;
+        }
+
+        .header-action-btn.done-btn {
+            background-color: #059669;
+            border-color: #34D399;
+        }
+
+        /* Folder Contacts Header */
+        .folder-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            color: #FFFFFF;
+            padding: 14px 16px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .big-back-btn {
+            width: 100%;
+            min-height: 68px;
+            background-color: rgba(255, 255, 255, 0.16);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            border-radius: 18px;
+            padding: 12px 16px;
+            color: #FFFFFF;
+            font-size: 24px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .folder-header-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        /* =========================================================
+           Main Content & Grids
+           ========================================================= */
+        .main-content {
+            padding: 16px;
+            flex: 1;
+        }
+
+        .folders-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .folders-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        /* High-Contrast Scaled Cards */
+        .scaled-card-btn {
+            width: 100%;
+            min-height: var(--btn-min-h);
+            padding: var(--btn-pad);
+            background-color: var(--bg-card);
+            border-radius: 24px;
+            border: 4px solid #1D4ED8;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            text-align: right;
+        }
+
+        .folder-card-btn {
+            justify-content: flex-start;
+        }
+
+        .card-text-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .readable-title {
+            font-size: var(--btn-font-size);
+            line-height: 1.15;
+            font-weight: 900;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .folder-card-btn .readable-title {
+            font-size: var(--folder-font-size);
+            line-height: 1.12;
+        }
+
+        .contact-card-btn .readable-title {
+            font-size: var(--contact-font-size);
+            line-height: 1.12;
+        }
+
+        .scaled-folder-icon {
+            width: var(--icon-box-size);
+            height: var(--icon-box-size);
+            border-radius: 18px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .scaled-contact-icon {
+            width: var(--contact-icon-box);
+            height: var(--contact-icon-box);
+            border-radius: 18px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .scaled-folder-icon svg,
+        .scaled-contact-icon svg {
+            width: var(--icon-svg-size);
+            height: var(--icon-svg-size);
+        }
+
+        .action-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-size: var(--btn-sub-size);
+            font-weight: 800;
+        }
+
+        /* =========================================================
+           Settings Tabs & Forms
+           ========================================================= */
+        .settings-tabs {
+            display: flex;
+            gap: 6px;
+            background-color: #FFFFFF;
+            border-bottom: 2px solid #E2E8F0;
+            padding: 10px 12px 0;
+            position: sticky;
+            top: 74px;
+            z-index: 15;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 8px;
+            font-size: 17px;
+            font-weight: 800;
+            color: #475569;
+            border-radius: 14px 14px 0 0;
+            border-bottom: 4px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #1D4ED8;
+            background-color: #EFF6FF;
+            border-bottom-color: #1D4ED8;
+        }
+
+        .settings-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .panel-card {
+            background-color: #FFFFFF;
+            border-radius: 22px;
+            padding: 18px;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .panel-card.editing {
+            border-color: #D97706;
+        }
+
+        .panel-title {
+            margin: 0 0 14px;
+            font-size: 20px;
+            font-weight: 900;
+            color: #0F172A;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 16px;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid #CBD5E1;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0F172A;
+            background-color: #FFFFFF;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #1D4ED8;
+        }
+
+        .form-select {
+            background-color: #EFF6FF;
+            border-color: #1D4ED8;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: 16px;
+            background-color: #1D4ED8;
+            color: #FFFFFF;
+            font-size: 19px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+        }
+
+        .btn-indigo {
+            background-color: #4338CA;
+            box-shadow: 0 3px 8px rgba(67, 56, 202, 0.25);
+        }
+
+        .btn-dark {
+            background-color: #1E293B;
+            box-shadow: 0 3px 8px rgba(30, 41, 59, 0.2);
+        }
+
+        .btn-secondary {
+            padding: 12px 16px;
+            border-radius: 14px;
+            background-color: #E2E8F0;
+            color: #0F172A;
+            font-size: 16px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .btn-danger-soft {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background-color: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .btn-blue-soft {
+            padding: 10px 14px;
+            border-radius: 12px;
+            background-color: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .btn-success {
+            padding: 12px 16px;
+            border-radius: 14px;
+            background-color: #059669;
+            color: #FFFFFF;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (min-width: 500px) {
+            .color-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        .color-chip {
+            padding: 10px 6px;
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 800;
+            border: 3px solid transparent;
+            opacity: 0.78;
+        }
+
+        .color-chip.selected {
+            border-color: #0F172A;
+            opacity: 1;
+            transform: scale(1.04);
+        }
+
+        .action-toggle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .action-choice-btn {
+            padding: 14px 10px;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #F1F5F9;
+            color: #334155;
+            border: 3px solid transparent;
+        }
+
+        .action-choice-btn.active-call {
+            background-color: #1D4ED8;
+            color: #FFFFFF;
+            border-color: #1E3A8A;
+        }
+
+        .action-choice-btn.active-wa {
+            background-color: #15803D;
+            color: #FFFFFF;
+            border-color: #14532D;
+        }
+
+        .list-item-card {
+            background-color: #FFFFFF;
+            border-radius: 20px;
+            padding: 14px 16px;
+            border: 2px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .list-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .list-item-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .color-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .item-name {
+            font-size: 19px;
+            font-weight: 800;
+            color: #0F172A;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .item-sub {
+            font-size: 15px;
+            font-weight: 700;
+            color: #64748B;
+        }
+
+        .reorder-group {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .reorder-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background-color: #F1F5F9;
+            color: #0F172A;
+            font-size: 16px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reorder-btn:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .item-actions-row {
+            display: flex;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid #F1F5F9;
+        }
+
+        .item-actions-row > * {
+            flex: 1;
+        }
+
+        .badge-toggle {
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .badge-call {
+            background-color: #DBEAFE;
+            color: #1E40AF;
+            border: 2px solid #2563EB;
+        }
+
+        .badge-wa {
+            background-color: #DCFCE7;
+            color: #166534;
+            border: 2px solid #16A34A;
+        }
+
+        .size-option-btn {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 3px solid #E2E8F0;
+            background-color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .size-option-btn.selected {
+            border-color: #1D4ED8;
+            background-color: #EFF6FF;
+        }
+
+        .info-box {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            background-color: #F1F5F9;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .tip-box {
+            padding: 16px;
+            border-radius: 20px;
+            background-color: #EFF6FF;
+            border: 2px solid #BFDBFE;
+            color: #1E3A8A;
+        }
+
+        .empty-card {
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            padding: 28px 20px;
+            text-align: center;
+            border: 2px solid #E2E8F0;
+        }
+
+        .backup-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 500px) {
+            .backup-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* =========================================================
+           Modal & Toast
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background-color: rgba(15, 23, 42, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: #FFFFFF;
+            border-radius: 24px;
+            padding: 22px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-card h3 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        .modal-card p {
+            margin: 0 0 20px;
+            font-size: 17px;
+            font-weight: 600;
+            color: #334155;
+            line-height: 1.4;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .btn-confirm-delete {
+            background-color: #DC2626;
+            color: #FFFFFF;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            width: 90%;
+            max-width: 420px;
+            pointer-events: none;
+            display: none;
+        }
+
+        .toast-container.visible {
+            display: block;
+        }
+
+        .toast-box {
+            background-color: #0F172A;
+            color: #FFFFFF;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 2px solid #334155;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Fallback Error Screen */
+        .error-fallback {
+            margin: 24px 16px;
+            padding: 24px;
+            background-color: #FEF2F2;
+            border: 3px solid #DC2626;
+            border-radius: 22px;
+            text-align: center;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-blue-200">
-
+<body>
     <!-- Main App Container -->
-    <div id="app" class="flex-1 flex flex-col w-full max-w-3xl mx-auto pb-8">
-        <!-- Dynamic content rendered by JavaScript -->
+    <div id="app" class="app-shell">
+        <div style="padding: 32px; text-align: center; font-size: 22px; font-weight: 800;">
+            טוען את חייגן התיקיות...
+        </div>
     </div>
 
-    <!-- Custom Confirmation Modal (Replaces browser confirm) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 border-2 border-slate-200">
-            <h3 id="confirm-title" class="text-2xl font-extrabold text-slate-900 mb-3">אישור פעולה</h3>
-            <p id="confirm-message" class="text-lg font-medium text-slate-700 mb-6"></p>
-            <div class="flex gap-3">
-                <button id="confirm-yes" class="flex-1 py-4 px-5 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xl font-extrabold shadow-md tactile-btn">
-                    כן, מחק
-                </button>
-                <button id="confirm-no" class="flex-1 py-4 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-900 text-xl font-extrabold tactile-btn">
-                    ביטול
-                </button>
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3 id="confirm-title">אישור פעולה</h3>
+            <p id="confirm-message"></p>
+            <div class="modal-actions">
+                <button id="confirm-yes" type="button" class="btn-confirm-delete tactile-btn">כן, מחק</button>
+                <button id="confirm-no" type="button" class="btn-secondary tactile-btn">ביטול</button>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[90%] max-w-md hidden">
-        <div id="toast-box" class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl border-2 border-slate-700 text-center text-xl font-bold toast-animate">
-            <!-- Toast text -->
-        </div>
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container" aria-live="polite">
+        <div id="toast-box" class="toast-box"></div>
     </div>
 
     <script>
-        /**
-         * חייגן תיקיות - אפליקציית חיוג מהיר וווטסאפ מותאמת לאנדרואיד
-         * Single-file standalone application with localStorage persistence
-         */
+        (function () {
+            'use strict';
 
-        // --- Constants & Color Palette ---
-        const STORAGE_KEY = 'folder_dialer_app_v1';
+            /* =========================================================
+               Constants, Color Palette & Text Size Presets
+               ========================================================= */
+            const STORAGE_KEY = 'folder_dialer_app_v1';
+            const LAST_FOLDER_KEY = 'folder_dialer_last_folder_v1';
 
-        const FOLDER_COLORS = {
-            blue:    { name: 'כחול',  bg: 'bg-blue-700',    light: 'bg-blue-50',    border: 'border-blue-700',    text: 'text-blue-800',    hex: '#1D4ED8' },
-            emerald: { name: 'ירוק',  bg: 'bg-emerald-700', light: 'bg-emerald-50', border: 'border-emerald-700', text: 'text-emerald-800', hex: '#047857' },
-            red:     { name: 'אדום',  bg: 'bg-red-700',     light: 'bg-red-50',     border: 'border-red-700',     text: 'text-red-800',     hex: '#B91C1C' },
-            purple:  { name: 'סגול',  bg: 'bg-purple-700',  light: 'bg-purple-50',  border: 'border-purple-700',  text: 'text-purple-800',  hex: '#6D28D9' },
-            amber:   { name: 'כתום',  bg: 'bg-amber-700',   light: 'bg-amber-50',   border: 'border-amber-700',   text: 'text-amber-800',   hex: '#B45309' },
-            slate:   { name: 'אפור',  bg: 'bg-slate-700',   light: 'bg-slate-100',  border: 'border-slate-700',   text: 'text-slate-800',   hex: '#334155' }
-        };
-
-        const TEXT_SIZES = {
-            large:  { label: 'גדול - 60 ס״מ',  fontSize: '32px', subSize: '18px' },
-            xlarge: { label: 'גדול מאוד',      fontSize: '38px', subSize: '20px' },
-            huge:   { label: 'ענק',            fontSize: '44px', subSize: '22px' }
-        };
-
-        // --- SVG Icons ---
-        const ICONS = {
-            settings: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
-            folder: `<svg class="w-10 h-10 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`,
-            back: `<svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`,
-            phone: `<svg class="w-10 h-10 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg>`,
-            whatsapp: `<svg class="w-10 h-10 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.641-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>`,
-            phoneSmall: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg>`,
-            whatsappSmall: `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.641-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>`,
-            contactsBook: `<svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
-        };
-
-        // --- Default Sample Data (First Launch Only) ---
-        function getDefaultData() {
-            return {
-                textSize: 'large',
-                folders: [
-                    {
-                        id: 'f_family',
-                        name: 'משפחה',
-                        color: 'blue',
-                        contacts: [
-                            { id: 'c_1', name: 'דני (בן)', phone: '050-1234567', action: 'call' },
-                            { id: 'c_2', name: 'מיכל (בת)', phone: '052-7654321', action: 'whatsapp' },
-                            { id: 'c_3', name: 'נכדים - קבוצה', phone: '054-9876543', action: 'whatsapp' }
-                        ]
-                    },
-                    {
-                        id: 'f_medical',
-                        name: 'רפואה וחירום',
-                        color: 'red',
-                        contacts: [
-                            { id: 'c_4', name: 'ד״ר כהן (מרפאה)', phone: '03-5551234', action: 'call' },
-                            { id: 'c_5', name: 'מגן דוד אדום', phone: '101', action: 'call' }
-                        ]
-                    },
-                    {
-                        id: 'f_friends',
-                        name: 'חברים',
-                        color: 'emerald',
-                        contacts: [
-                            { id: 'c_6', name: 'יוסי השכן', phone: '053-3334444', action: 'call' },
-                            { id: 'c_7', name: 'רחל חברה', phone: '058-2221111', action: 'whatsapp' }
-                        ]
-                    }
-                ]
+            const FOLDER_COLORS = {
+                blue:    { name: 'כחול',  hex: '#1D4ED8', textHex: '#1E40AF' },
+                emerald: { name: 'ירוק',  hex: '#047857', textHex: '#065F46' },
+                red:     { name: 'אדום',  hex: '#B91C1C', textHex: '#991B1B' },
+                purple:  { name: 'סגול',  hex: '#6D28D9', textHex: '#5B21B6' },
+                amber:   { name: 'כתום',  hex: '#B45309', textHex: '#92400E' },
+                slate:   { name: 'אפור',  hex: '#334155', textHex: '#1E293B' }
             };
-        }
 
-        // --- Application State ---
-        let state = {
-            data: loadData(),
-            view: 'folders', // 'folders' | 'contacts' | 'settings'
-            activeFolderId: null,
-            settingsTab: 'folders', // 'folders' | 'contacts' | 'display'
-            settingsFolderId: null,
-            editingFolderId: null,
-            editingContactId: null,
-            newFolderColor: 'blue',
-            contactFormAction: 'call'
-        };
+            const TEXT_SIZES = {
+                xsmall: { label: 'קטן מאוד (18px)',           fontSize: '18px', folderFontSize: '24px', contactFontSize: '24px', subSize: '13px', minH: '68px',  pad: '12px', folderIcon: '44px', contactIcon: '48px', svgSize: '24px' },
+                small:  { label: 'קטן (24px)',                fontSize: '24px', folderFontSize: '32px', contactFontSize: '32px', subSize: '15px', minH: '88px',  pad: '16px', folderIcon: '54px', contactIcon: '60px', svgSize: '30px' },
+                large:  { label: 'גדול (30px)',               fontSize: '30px', folderFontSize: '40px', contactFontSize: '40px', subSize: '18px', minH: '110px', pad: '18px', folderIcon: '64px', contactIcon: '74px', svgSize: '36px' },
+                xlarge: { label: 'גדול מאוד - 60 ס״מ (38px)', fontSize: '38px', folderFontSize: '48px', contactFontSize: '48px', subSize: '20px', minH: '130px', pad: '22px', folderIcon: '72px', contactIcon: '84px', svgSize: '42px' },
+                huge:   { label: 'ענק (46px)',                fontSize: '46px', folderFontSize: '58px', contactFontSize: '58px', subSize: '22px', minH: '150px', pad: '24px', folderIcon: '82px', contactIcon: '96px', svgSize: '48px' }
+            };
 
-        // --- Persistence Helpers ---
-        function loadData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.folders)) {
+            const ICONS = {
+                settings: '<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
+                folder: '<svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>',
+                back: '<svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
+                phone: '<svg fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg>',
+                whatsapp: '<svg fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.641-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>',
+                phoneSmall: '<svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg>',
+                whatsappSmall: '<svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.641-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>',
+                contactsBook: '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
+            };
+
+            /* =========================================================
+               Safe Storage Helpers (Never Crash in Sandboxed Contexts)
+               ========================================================= */
+            function safeStorageGet(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function safeStorageSet(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            function safeStorageRemove(key) {
+                try {
+                    window.localStorage.removeItem(key);
+                } catch (e) {
+                    // Ignore storage errors
+                }
+            }
+
+            /* =========================================================
+               Default Data & Strict State Validation
+               ========================================================= */
+            function getDefaultData() {
+                return {
+                    textSize: 'xlarge',
+                    folders: [
+                        {
+                            id: 'f_family',
+                            name: 'משפחה',
+                            color: 'blue',
+                            contacts: [
+                                { id: 'c_1', name: 'דני (בן)', phone: '050-1234567', action: 'call' },
+                                { id: 'c_2', name: 'מיכל (בת)', phone: '052-7654321', action: 'whatsapp' },
+                                { id: 'c_3', name: 'נכדים - קבוצה', phone: '054-9876543', action: 'whatsapp' }
+                            ]
+                        },
+                        {
+                            id: 'f_friends',
+                            name: 'חברים',
+                            color: 'emerald',
+                            contacts: [
+                                { id: 'c_4', name: 'יוסי השכן', phone: '053-3334444', action: 'call' },
+                                { id: 'c_5', name: 'רחל חברה', phone: '058-2221111', action: 'whatsapp' }
+                            ]
+                        },
+                        {
+                            id: 'f_services',
+                            name: 'שירותים וחירום',
+                            color: 'red',
+                            contacts: [
+                                { id: 'c_6', name: 'ד״ר כהן (מרפאה)', phone: '03-5551234', action: 'call' },
+                                { id: 'c_7', name: 'מגן דוד אדום', phone: '101', action: 'call' }
+                            ]
+                        }
+                    ]
+                };
+            }
+
+            function sanitizeData(raw) {
+                if (!raw || typeof raw !== 'object' || !Array.isArray(raw.folders)) {
+                    return getDefaultData();
+                }
+                const validSize = (typeof raw.textSize === 'string' && TEXT_SIZES[raw.textSize])
+                    ? raw.textSize
+                    : 'xlarge';
+
+                const cleanFolders = raw.folders
+                    .filter(f => f && typeof f === 'object')
+                    .map((f, idx) => {
+                        const cleanContacts = Array.isArray(f.contacts)
+                            ? f.contacts
+                                .filter(c => c && typeof c === 'object')
+                                .map((c, cIdx) => ({
+                                    id: typeof c.id === 'string' && c.id ? c.id : generateId('c' + cIdx),
+                                    name: typeof c.name === 'string' && c.name.trim() ? c.name.trim() : 'איש קשר',
+                                    phone: typeof c.phone === 'string' ? c.phone.trim() : '',
+                                    action: c.action === 'whatsapp' ? 'whatsapp' : 'call'
+                                }))
+                            : [];
+
                         return {
-                            textSize: parsed.textSize || 'large',
-                            folders: parsed.folders
+                            id: typeof f.id === 'string' && f.id ? f.id : generateId('f' + idx),
+                            name: typeof f.name === 'string' && f.name.trim() ? f.name.trim() : 'תיקייה',
+                            color: (typeof f.color === 'string' && FOLDER_COLORS[f.color]) ? f.color : 'blue',
+                            contacts: cleanContacts
                         };
-                    }
+                    });
+
+                return {
+                    textSize: validSize,
+                    folders: cleanFolders
+                };
+            }
+
+            function loadData() {
+                const rawStr = safeStorageGet(STORAGE_KEY);
+                if (!rawStr) return getDefaultData();
+                try {
+                    const parsed = JSON.parse(rawStr);
+                    return sanitizeData(parsed);
+                } catch (e) {
+                    return getDefaultData();
                 }
-            } catch (e) {
-                console.error('Failed to load from localStorage:', e);
             }
-            const defaults = getDefaultData();
-            saveData(defaults);
-            return defaults;
-        }
 
-        function saveData(dataObj = state.data) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
-            } catch (e) {
-                console.error('Failed to save to localStorage:', e);
-                showToast('שגיאה בשמירת הנתונים');
+            function saveData() {
+                safeStorageSet(STORAGE_KEY, JSON.stringify(state.data));
             }
-        }
 
-        function applyTextSize() {
-            const cfg = TEXT_SIZES[state.data.textSize] || TEXT_SIZES.large;
-            document.documentElement.style.setProperty('--btn-font-size', cfg.fontSize);
-            document.documentElement.style.setProperty('--btn-sub-size', cfg.subSize);
-        }
-
-        // --- Utility Functions ---
-        function generateId(prefix = 'id') {
-            return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        /**
-         * Clean phone number for tel: URI
-         */
-        function cleanPhoneForCall(phone) {
-            return String(phone || '').replace(/[^\d+*#]/g, '');
-        }
-
-        /**
-         * Format Israeli / International phone number for WhatsApp wa.me link
-         * - Strips spaces, dashes, parentheses
-         * - If starts with '+', removes '+'
-         * - If starts with '0' and has 9-10 digits, replaces leading '0' with '972'
-         */
-        function formatPhoneForWhatsApp(phone) {
-            let cleaned = String(phone || '').replace(/[^\d+]/g, '');
-            if (cleaned.startsWith('+')) {
-                cleaned = cleaned.substring(1);
-            } else if (cleaned.startsWith('0') && (cleaned.length === 9 || cleaned.length === 10)) {
-                cleaned = '972' + cleaned.substring(1);
-            }
-            return cleaned;
-        }
-
-        // --- Toast & Custom Modal ---
-        let toastTimer = null;
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const box = document.getElementById('toast-box');
-            box.textContent = message;
-            container.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                container.classList.add('hidden');
-            }, 2600);
-        }
-
-        let confirmCallback = null;
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            confirmCallback = onConfirm;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            confirmCallback = null;
-        }
-
-        document.getElementById('confirm-yes').addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') {
-                confirmCallback();
-            }
-            closeConfirmModal();
-        });
-        document.getElementById('confirm-no').addEventListener('click', closeConfirmModal);
-
-        // --- Core Actions (Calling & WhatsApp) ---
-        function triggerContactAction(contact) {
-            if (contact.action === 'whatsapp') {
-                const waNum = formatPhoneForWhatsApp(contact.phone);
-                if (!waNum) {
-                    showToast('מספר טלפון לא תקין לווטסאפ');
-                    return;
+            function getSavedLastFolderId(folders) {
+                const lastId = safeStorageGet(LAST_FOLDER_KEY);
+                if (lastId && Array.isArray(folders) && folders.some(f => f.id === lastId)) {
+                    return lastId;
                 }
-                showToast(`פותח ווטסאפ עם ${contact.name}...`);
-                const url = `https://wa.me/${waNum}`;
-                setTimeout(() => {
-                    window.open(url, '_blank', 'noopener,noreferrer');
-                }, 250);
-            } else {
-                const telNum = cleanPhoneForCall(contact.phone);
-                if (!telNum) {
-                    showToast('מספר טלפון לא תקין');
-                    return;
+                return null;
+            }
+
+            function saveLastFolderId(folderId) {
+                if (folderId) {
+                    safeStorageSet(LAST_FOLDER_KEY, folderId);
+                } else {
+                    safeStorageRemove(LAST_FOLDER_KEY);
                 }
-                showToast(`מחייג ל${contact.name}...`);
-                setTimeout(() => {
-                    window.location.href = `tel:${telNum}`;
-                }, 250);
             }
-        }
 
-        // --- Navigation ---
-        function openFolder(folderId) {
-            state.activeFolderId = folderId;
-            state.view = 'contacts';
-            render();
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        }
-
-        function goHome() {
-            state.view = 'folders';
-            state.activeFolderId = null;
-            render();
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        }
-
-        function openSettings(tab = 'folders') {
-            state.view = 'settings';
-            state.settingsTab = tab;
-            state.editingFolderId = null;
-            state.editingContactId = null;
-            if (!state.settingsFolderId && state.data.folders.length > 0) {
-                state.settingsFolderId = state.data.folders[0].id;
+            /* =========================================================
+               Utilities
+               ========================================================= */
+            function generateId(prefix) {
+                return (prefix || 'id') + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
             }
-            render();
-            window.scrollTo({ top: 0, behavior: 'instant' });
-        }
 
-        // --- Settings: Folder Management ---
-        function addFolder(e) {
-            e.preventDefault();
-            const input = document.getElementById('new-folder-name');
-            const name = input.value.trim();
-            if (!name) {
-                showToast('נא להזין שם לתיקייה');
-                return;
+            function escapeHtml(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
             }
-            const newFolder = {
-                id: generateId('f'),
-                name,
-                color: state.newFolderColor,
-                contacts: []
+
+            function cleanPhoneForCall(phone) {
+                return String(phone || '').replace(/[^\d+*#]/g, '');
+            }
+
+            function formatPhoneForWhatsApp(phone) {
+                let cleaned = String(phone || '').replace(/[^\d+]/g, '');
+                if (cleaned.startsWith('+')) {
+                    cleaned = cleaned.substring(1);
+                } else if (cleaned.startsWith('0') && (cleaned.length === 9 || cleaned.length === 10)) {
+                    cleaned = '972' + cleaned.substring(1);
+                }
+                return cleaned;
+            }
+
+            /* =========================================================
+               Application State
+               ========================================================= */
+            let state = {
+                data: getDefaultData(),
+                view: 'folders', // 'folders' | 'contacts' | 'settings'
+                activeFolderId: null,
+                settingsTab: 'folders', // 'folders' | 'contacts' | 'display'
+                settingsFolderId: null,
+                editingFolderId: null,
+                editingContactId: null,
+                newFolderColor: 'blue',
+                contactFormAction: 'call'
             };
-            state.data.folders.push(newFolder);
-            if (!state.settingsFolderId) state.settingsFolderId = newFolder.id;
-            saveData();
-            showToast(`התיקייה "${name}" נוספה`);
-            render();
-        }
 
-        function moveFolder(index, direction) {
-            const targetIndex = index + direction;
-            if (targetIndex < 0 || targetIndex >= state.data.folders.length) return;
-            const temp = state.data.folders[index];
-            state.data.folders[index] = state.data.folders[targetIndex];
-            state.data.folders[targetIndex] = temp;
-            saveData();
-            render();
-        }
+            let toastTimer = null;
+            let confirmCallback = null;
+            let closeTimer = null;
 
-        function startEditFolder(folderId) {
-            state.editingFolderId = folderId;
-            render();
-        }
-
-        function saveEditFolder(folderId) {
-            const nameInput = document.getElementById(`edit-folder-name-${folderId}`);
-            const newName = nameInput ? nameInput.value.trim() : '';
-            if (!newName) {
-                showToast('שם התיקייה לא יכול להיות ריק');
-                return;
+            function applyTextSize() {
+                const cfg = TEXT_SIZES[state.data.textSize] || TEXT_SIZES.xlarge;
+                const root = document.documentElement.style;
+                root.setProperty('--btn-font-size', cfg.fontSize);
+                root.setProperty('--folder-font-size', cfg.folderFontSize);
+                root.setProperty('--contact-font-size', cfg.contactFontSize);
+                root.setProperty('--btn-sub-size', cfg.subSize);
+                root.setProperty('--btn-min-h', cfg.minH);
+                root.setProperty('--btn-pad', cfg.pad);
+                root.setProperty('--icon-box-size', cfg.folderIcon);
+                root.setProperty('--contact-icon-box', cfg.contactIcon);
+                root.setProperty('--icon-svg-size', cfg.svgSize);
             }
-            const folder = state.data.folders.find(f => f.id === folderId);
-            if (folder) {
-                folder.name = newName;
+
+            /* =========================================================
+               Toast & Custom Confirmation Modal
+               ========================================================= */
+            function showToast(message) {
+                const container = document.getElementById('toast-container');
+                const box = document.getElementById('toast-box');
+                if (!container || !box) return;
+                box.textContent = message;
+                container.classList.add('visible');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    container.classList.remove('visible');
+                }, 2600);
+            }
+
+            function openConfirmModal(title, message, onConfirm) {
+                const titleEl = document.getElementById('confirm-title');
+                const msgEl = document.getElementById('confirm-message');
+                const modal = document.getElementById('confirm-modal');
+                if (!modal) return;
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                confirmCallback = onConfirm;
+                modal.classList.add('open');
+            }
+
+            function closeConfirmModal() {
+                const modal = document.getElementById('confirm-modal');
+                if (modal) modal.classList.remove('open');
+                confirmCallback = null;
+            }
+
+            /* =========================================================
+               Call / WhatsApp Launch + Auto-Close After Action
+               ========================================================= */
+            function scheduleAutoClose() {
+                let closed = false;
+                const tryClose = function () {
+                    if (closed) return;
+                    closed = true;
+                    clearTimeout(closeTimer);
+                    document.removeEventListener('visibilitychange', onVisChange);
+                    try {
+                        window.close();
+                    } catch (e) {
+                        // Browser may block window.close() if not opened as standalone PWA
+                    }
+                };
+
+                const onVisChange = function () {
+                    if (document.hidden) {
+                        tryClose();
+                    }
+                };
+
+                document.addEventListener('visibilitychange', onVisChange);
+                clearTimeout(closeTimer);
+                closeTimer = setTimeout(tryClose, 450);
+            }
+
+            function triggerContactAction(folderId, contactId) {
+                const folder = state.data.folders.find(f => f.id === folderId);
+                if (!folder) return;
+                const contact = folder.contacts.find(c => c.id === contactId);
+                if (!contact) return;
+
+                if (contact.action === 'whatsapp') {
+                    const waNum = formatPhoneForWhatsApp(contact.phone);
+                    if (!waNum) {
+                        showToast('מספר טלפון לא תקין לווטסאפ');
+                        return;
+                    }
+                    showToast('פותח ווטסאפ עם ' + contact.name + '...');
+                    const url = 'https://wa.me/' + waNum;
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    scheduleAutoClose();
+                } else {
+                    const telNum = cleanPhoneForCall(contact.phone);
+                    if (!telNum) {
+                        showToast('מספר טלפון לא תקין');
+                        return;
+                    }
+                    showToast('מחייג ל' + contact.name + '...');
+                    window.location.href = 'tel:' + telNum;
+                    scheduleAutoClose();
+                }
+            }
+
+            /* =========================================================
+               Navigation
+               ========================================================= */
+            function openFolder(folderId) {
+                if (!state.data.folders.some(f => f.id === folderId)) return;
+                state.activeFolderId = folderId;
+                state.view = 'contacts';
+                saveLastFolderId(folderId);
+                render();
+                window.scrollTo(0, 0);
+            }
+
+            function goHome(clearLast) {
+                state.view = 'folders';
+                state.activeFolderId = null;
+                if (clearLast) {
+                    saveLastFolderId(null);
+                }
+                render();
+                window.scrollTo(0, 0);
+            }
+
+            function openSettings(tab, folderId) {
+                state.view = 'settings';
+                state.settingsTab = tab || 'folders';
+                state.editingFolderId = null;
+                state.editingContactId = null;
+                if (folderId) {
+                    state.settingsFolderId = folderId;
+                } else if (!state.settingsFolderId && state.data.folders.length > 0) {
+                    state.settingsFolderId = state.data.folders[0].id;
+                }
+                render();
+                window.scrollTo(0, 0);
+            }
+
+            /* =========================================================
+               Settings: Folders Management
+               ========================================================= */
+            function addFolder(e) {
+                e.preventDefault();
+                const input = document.getElementById('new-folder-name');
+                const name = input ? input.value.trim() : '';
+                if (!name) {
+                    showToast('נא להזין שם לתיקייה');
+                    return;
+                }
+                const newFolder = {
+                    id: generateId('f'),
+                    name: name,
+                    color: state.newFolderColor,
+                    contacts: []
+                };
+                state.data.folders.push(newFolder);
+                if (!state.settingsFolderId) state.settingsFolderId = newFolder.id;
                 saveData();
-                showToast('שם התיקייה עודכן');
+                showToast('התיקייה "' + name + '" נוספה');
+                render();
             }
-            state.editingFolderId = null;
-            render();
-        }
 
-        function updateFolderColor(folderId, colorKey) {
-            const folder = state.data.folders.find(f => f.id === folderId);
-            if (folder) {
-                folder.color = colorKey;
+            function moveFolder(index, direction) {
+                const target = index + direction;
+                if (target < 0 || target >= state.data.folders.length) return;
+                const tmp = state.data.folders[index];
+                state.data.folders[index] = state.data.folders[target];
+                state.data.folders[target] = tmp;
                 saveData();
                 render();
             }
-        }
 
-        function confirmDeleteFolder(folderId) {
-            const folder = state.data.folders.find(f => f.id === folderId);
-            if (!folder) return;
-            openConfirmModal(
-                'מחיקת תיקייה',
-                `האם למחוק את התיקייה "${folder.name}" ואת כל ${folder.contacts.length} אנשי הקשר שבתוכה?`,
-                () => {
-                    state.data.folders = state.data.folders.filter(f => f.id !== folderId);
-                    if (state.settingsFolderId === folderId) {
-                        state.settingsFolderId = state.data.folders[0]?.id || null;
-                    }
+            function saveEditFolder(folderId) {
+                const input = document.getElementById('edit-folder-name-' + folderId);
+                const newName = input ? input.value.trim() : '';
+                if (!newName) {
+                    showToast('שם התיקייה לא יכול להיות ריק');
+                    return;
+                }
+                const folder = state.data.folders.find(f => f.id === folderId);
+                if (folder) {
+                    folder.name = newName;
                     saveData();
-                    showToast('התיקייה נמחקה');
+                    showToast('שם התיקייה עודכן');
+                }
+                state.editingFolderId = null;
+                render();
+            }
+
+            function updateFolderColor(folderId, colorKey) {
+                const folder = state.data.folders.find(f => f.id === folderId);
+                if (folder && FOLDER_COLORS[colorKey]) {
+                    folder.color = colorKey;
+                    saveData();
                     render();
                 }
-            );
-        }
-
-        // --- Settings: Contact Management ---
-        function getSelectedSettingsFolder() {
-            if (!state.data.folders.length) return null;
-            let folder = state.data.folders.find(f => f.id === state.settingsFolderId);
-            if (!folder) {
-                folder = state.data.folders[0];
-                state.settingsFolderId = folder.id;
             }
-            return folder;
-        }
 
-        async function importFromPhonebook() {
-            const folder = getSelectedSettingsFolder();
-            if (!folder) {
-                showToast('יש ליצור תיקייה קודם');
-                return;
-            }
-            if (!('contacts' in navigator && 'ContactsManager' in window)) {
-                showToast('ייבוא ישיר נתמך בדפדפן Chrome באנדרואיד בלבד');
-                return;
-            }
-            try {
-                const props = ['name', 'tel'];
-                const opts = { multiple: true };
-                const picked = await navigator.contacts.select(props, opts);
-                if (!picked || picked.length === 0) return;
-
-                let addedCount = 0;
-                picked.forEach(item => {
-                    const name = (item.name && item.name[0]) ? item.name[0].trim() : 'ללא שם';
-                    const phone = (item.tel && item.tel[0]) ? item.tel[0].trim() : '';
-                    if (phone) {
-                        folder.contacts.push({
-                            id: generateId('c'),
-                            name,
-                            phone,
-                            action: 'call'
-                        });
-                        addedCount++;
+            function confirmDeleteFolder(folderId) {
+                const folder = state.data.folders.find(f => f.id === folderId);
+                if (!folder) return;
+                openConfirmModal(
+                    'מחיקת תיקייה',
+                    'האם למחוק את התיקייה "' + folder.name + '" ואת כל ' + folder.contacts.length + ' אנשי הקשר שבתוכה?',
+                    function () {
+                        state.data.folders = state.data.folders.filter(f => f.id !== folderId);
+                        if (state.settingsFolderId === folderId) {
+                            state.settingsFolderId = state.data.folders.length ? state.data.folders[0].id : null;
+                        }
+                        if (getSavedLastFolderId(state.data.folders) === null) {
+                            saveLastFolderId(null);
+                        }
+                        saveData();
+                        showToast('התיקייה נמחקה');
+                        render();
                     }
-                });
+                );
+            }
 
-                if (addedCount > 0) {
-                    saveData();
-                    showToast(`יובאו ${addedCount} אנשי קשר לתיקייה "${folder.name}"`);
-                    render();
-                } else {
-                    showToast('לא נמצאו מספרי טלפון באנשי הקשר שנבחרו');
+            /* =========================================================
+               Settings: Contacts Management
+               ========================================================= */
+            function getSelectedSettingsFolder() {
+                if (!state.data.folders.length) return null;
+                let folder = state.data.folders.find(f => f.id === state.settingsFolderId);
+                if (!folder) {
+                    folder = state.data.folders[0];
+                    state.settingsFolderId = folder.id;
                 }
-            } catch (err) {
-                console.error('Contact picker error:', err);
-                showToast('הייבוא בוטל או לא נתמך במכשיר זה');
-            }
-        }
-
-        function saveContactForm(e) {
-            e.preventDefault();
-            const folder = getSelectedSettingsFolder();
-            if (!folder) return;
-
-            const name = document.getElementById('contact-name-input').value.trim();
-            const phone = document.getElementById('contact-phone-input').value.trim();
-            const action = state.contactFormAction;
-
-            if (!name || !phone) {
-                showToast('נא למלא שם ומספר טלפון');
-                return;
+                return folder;
             }
 
-            if (state.editingContactId) {
-                const contact = folder.contacts.find(c => c.id === state.editingContactId);
-                if (contact) {
-                    contact.name = name;
-                    contact.phone = phone;
-                    contact.action = action;
-                    showToast('איש הקשר עודכן');
+            async function importFromPhonebook() {
+                const folder = getSelectedSettingsFolder();
+                if (!folder) {
+                    showToast('יש ליצור תיקייה קודם');
+                    return;
                 }
-                state.editingContactId = null;
-            } else {
-                folder.contacts.push({
-                    id: generateId('c'),
-                    name,
-                    phone,
-                    action
-                });
-                showToast(`"${name}" נוסף לתיקייה`);
-            }
-
-            state.contactFormAction = 'call';
-            saveData();
-            render();
-        }
-
-        function startEditContact(contactId) {
-            const folder = getSelectedSettingsFolder();
-            if (!folder) return;
-            const contact = folder.contacts.find(c => c.id === contactId);
-            if (!contact) return;
-            state.editingContactId = contactId;
-            state.contactFormAction = contact.action;
-            render();
-            const formEl = document.getElementById('contact-form-section');
-            if (formEl) formEl.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function cancelEditContact() {
-            state.editingContactId = null;
-            state.contactFormAction = 'call';
-            render();
-        }
-
-        function toggleContactAction(contactId) {
-            const folder = getSelectedSettingsFolder();
-            if (!folder) return;
-            const contact = folder.contacts.find(c => c.id === contactId);
-            if (!contact) return;
-            contact.action = contact.action === 'call' ? 'whatsapp' : 'call';
-            saveData();
-            showToast(`הפעולה שונתה ל${contact.action === 'call' ? 'שיחת טלפון' : 'ווטסאפ'}`);
-            render();
-        }
-
-        function confirmDeleteContact(contactId) {
-            const folder = getSelectedSettingsFolder();
-            if (!folder) return;
-            const contact = folder.contacts.find(c => c.id === contactId);
-            if (!contact) return;
-            openConfirmModal(
-                'מחיקת איש קשר',
-                `האם למחוק את "${contact.name}" מהתיקייה "${folder.name}"?`,
-                () => {
-                    folder.contacts = folder.contacts.filter(c => c.id !== contactId);
-                    if (state.editingContactId === contactId) {
-                        state.editingContactId = null;
-                    }
-                    saveData();
-                    showToast('איש הקשר נמחק');
-                    render();
+                if (!('contacts' in navigator && 'ContactsManager' in window)) {
+                    showToast('ייבוא ישיר נתמך בדפדפן Chrome באנדרואיד (בחיבור HTTPS) בלבד');
+                    return;
                 }
-            );
-        }
-
-        // --- Display & Backup Settings ---
-        function setTextSize(sizeKey) {
-            state.data.textSize = sizeKey;
-            saveData();
-            applyTextSize();
-            showToast(`גודל הטקסט שונה ל: ${TEXT_SIZES[sizeKey].label}`);
-            render();
-        }
-
-        function exportBackup() {
-            try {
-                const jsonStr = JSON.stringify(state.data, null, 2);
-                const blob = new Blob([jsonStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                const dateStr = new Date().toISOString().slice(0, 10);
-                a.href = url;
-                a.download = `folder-dialer-backup-${dateStr}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                showToast('קובץ הגיבוי הורד בהצלחה');
-            } catch (e) {
-                showToast('שגיאה ביצירת הגיבוי');
-            }
-        }
-
-        function importBackup(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!parsed || !Array.isArray(parsed.folders)) {
-                        throw new Error('Invalid format');
+                    const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+                    if (!picked || !picked.length) return;
+                    let added = 0;
+                    picked.forEach(item => {
+                        const name = (item.name && item.name[0]) ? String(item.name[0]).trim() : 'ללא שם';
+                        const phone = (item.tel && item.tel[0]) ? String(item.tel[0]).trim() : '';
+                        if (phone) {
+                            folder.contacts.push({
+                                id: generateId('c'),
+                                name: name,
+                                phone: phone,
+                                action: 'call'
+                            });
+                            added++;
+                        }
+                    });
+                    if (added > 0) {
+                        saveData();
+                        showToast('יובאו ' + added + ' אנשי קשר לתיקייה "' + folder.name + '"');
+                        render();
+                    } else {
+                        showToast('לא נמצאו מספרי טלפון באנשי הקשר שנבחרו');
                     }
-                    state.data = {
-                        textSize: parsed.textSize && TEXT_SIZES[parsed.textSize] ? parsed.textSize : 'large',
-                        folders: parsed.folders
-                    };
-                    state.settingsFolderId = state.data.folders[0]?.id || null;
-                    saveData();
-                    applyTextSize();
-                    showToast('הנתונים שוחזרו בהצלחה!');
-                    render();
                 } catch (err) {
-                    showToast('קובץ הגיבוי אינו תקין');
+                    showToast('הייבוא בוטל או אינו נתמך במכשיר זה');
                 }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        // --- Render Views ---
-        function renderFoldersView() {
-            const folders = state.data.folders;
-            return `
-                <!-- Header -->
-                <header class="sticky top-0 z-20 bg-slate-900 text-white px-4 py-4 shadow-lg flex items-center justify-between gap-3">
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">חייגן תיקיות</h1>
-                    <button onclick="openSettings('folders')" class="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-4 py-3 rounded-2xl text-lg font-extrabold border-2 border-slate-500 tactile-btn">
-                        ${ICONS.settings}
-                        <span>הגדרות</span>
-                    </button>
-                </header>
-
-                <!-- Folders Grid -->
-                <main class="p-4 flex-1">
-                    ${folders.length === 0 ? `
-                        <div class="bg-white rounded-3xl p-8 text-center border-2 border-slate-200 shadow-sm mt-6">
-                            <p class="text-2xl font-extrabold text-slate-800 mb-3">אין עדיין תיקיות</p>
-                            <p class="text-lg text-slate-600 mb-6">לחץ על "הגדרות" כדי ליצור תיקיות ולהוסיף אנשי קשר.</p>
-                            <button onclick="openSettings('folders')" class="bg-blue-700 text-white px-6 py-4 rounded-2xl text-xl font-extrabold shadow-md tactile-btn">
-                                פתח הגדרות
-                            </button>
-                        </div>
-                    ` : `
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            ${folders.map(folder => {
-                                const c = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
-                                const count = folder.contacts.length;
-                                const countLabel = count === 1 ? 'איש קשר אחד' : `${count} אנשי קשר`;
-                                return `
-                                    <button onclick="openFolder('${folder.id}')" class="w-full min-h-[115px] bg-white hover:bg-slate-50 rounded-3xl shadow-md border-4 ${c.border} p-5 flex items-center gap-4 text-right tactile-btn">
-                                        <div class="${c.bg} text-white w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 shadow-inner">
-                                            ${ICONS.folder}
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="readable-title text-slate-900 break-words">${escapeHtml(folder.name)}</div>
-                                            <div class="readable-sub ${c.text} mt-1">${countLabel}</div>
-                                        </div>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-                    `}
-                </main>
-            `;
-        }
-
-        function renderContactsView() {
-            const folder = state.data.folders.find(f => f.id === state.activeFolderId);
-            if (!folder) {
-                goHome();
-                return '';
             }
-            const c = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
 
-            return `
-                <!-- Top Bar with Huge Back Button -->
-                <header class="sticky top-0 z-20 ${c.bg} text-white p-4 shadow-lg">
-                    <div class="flex flex-col gap-3">
-                        <button onclick="goHome()" class="w-full min-h-[72px] bg-white/15 hover:bg-white/25 border-2 border-white/40 rounded-2xl px-4 py-3 flex items-center justify-center gap-3 text-2xl sm:text-3xl font-black tactile-btn">
-                            ${ICONS.back}
-                            <span>חזרה לתיקיות</span>
-                        </button>
-                        <div class="text-center text-2xl sm:text-3xl font-extrabold opacity-95">
-                            תיקייה: ${escapeHtml(folder.name)}
-                        </div>
-                    </div>
-                </header>
+            function saveContactForm(e) {
+                e.preventDefault();
+                const folder = getSelectedSettingsFolder();
+                if (!folder) return;
 
-                <!-- Contacts List -->
-                <main class="p-4 flex-1">
-                    ${folder.contacts.length === 0 ? `
-                        <div class="bg-white rounded-3xl p-8 text-center border-2 border-slate-200 shadow-sm mt-4">
-                            <p class="text-2xl font-extrabold text-slate-800 mb-3">התיקייה ריקה</p>
-                            <p class="text-lg text-slate-600 mb-6">ניתן להוסיף אנשי קשר לתיקייה זו דרך מסך ההגדרות.</p>
-                            <button onclick="state.settingsFolderId='${folder.id}'; openSettings('contacts')" class="bg-blue-700 text-white px-6 py-4 rounded-2xl text-xl font-extrabold shadow-md tactile-btn">
-                                הוסף אנשי קשר
-                            </button>
-                        </div>
-                    ` : `
-                        <div class="grid grid-cols-1 gap-4">
-                            ${folder.contacts.map(contact => {
-                                const isWa = contact.action === 'whatsapp';
-                                const borderClass = isWa ? 'border-green-700' : 'border-blue-700';
-                                const badgeBg = isWa ? 'bg-green-700' : 'bg-blue-700';
-                                const badgeText = isWa ? 'ווטסאפ' : 'שיחה';
-                                const iconSvg = isWa ? ICONS.whatsapp : ICONS.phone;
+                const nameEl = document.getElementById('contact-name-input');
+                const phoneEl = document.getElementById('contact-phone-input');
+                const name = nameEl ? nameEl.value.trim() : '';
+                const phone = phoneEl ? phoneEl.value.trim() : '';
 
-                                return `
-                                    <button onclick='triggerContactAction(${JSON.stringify(contact).replace(/'/g, "&#39;")})' class="w-full min-h-[115px] bg-white hover:bg-slate-50 rounded-3xl shadow-md border-4 ${borderClass} p-5 flex items-center justify-between gap-4 text-right tactile-btn">
-                                        <div class="flex-1 min-w-0">
-                                            <div class="readable-title text-slate-900 break-words">${escapeHtml(contact.name)}</div>
-                                            <div class="mt-2 inline-flex items-center gap-2 ${badgeBg} text-white px-4 py-1.5 rounded-xl readable-sub">
-                                                <span>${badgeText}</span>
-                                            </div>
-                                        </div>
-                                        <div class="${badgeBg} text-white w-20 h-20 rounded-2xl flex items-center justify-center shrink-0 shadow-md">
-                                            ${iconSvg}
-                                        </div>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-                    `}
-                </main>
-            `;
-        }
+                if (!name || !phone) {
+                    showToast('נא למלא שם ומספר טלפון');
+                    return;
+                }
 
-        function renderSettingsView() {
-            const tab = state.settingsTab;
-            return `
-                <!-- Settings Header -->
-                <header class="sticky top-0 z-20 bg-slate-900 text-white px-4 py-4 shadow-lg flex items-center justify-between gap-3">
-                    <h1 class="text-2xl font-black">מצב הגדרות</h1>
-                    <button onclick="goHome()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-3 rounded-2xl text-lg font-extrabold shadow-md tactile-btn">
-                        סיום וחזרה
-                    </button>
-                </header>
+                if (state.editingContactId) {
+                    const contact = folder.contacts.find(c => c.id === state.editingContactId);
+                    if (contact) {
+                        contact.name = name;
+                        contact.phone = phone;
+                        contact.action = state.contactFormAction;
+                        showToast('איש הקשר עודכן');
+                    }
+                    state.editingContactId = null;
+                } else {
+                    folder.contacts.push({
+                        id: generateId('c'),
+                        name: name,
+                        phone: phone,
+                        action: state.contactFormAction
+                    });
+                    showToast('"' + name + '" נוסף לתיקייה');
+                }
 
-                <!-- Settings Tabs -->
-                <nav class="bg-white border-b-2 border-slate-200 px-3 pt-3 flex gap-2 sticky top-[76px] z-10">
-                    <button onclick="state.settingsTab='folders'; render()" class="flex-1 py-3 px-2 rounded-t-2xl text-lg font-extrabold border-b-4 transition-colors ${tab === 'folders' ? 'border-blue-700 text-blue-800 bg-blue-50' : 'border-transparent text-slate-600 hover:bg-slate-100'}">
-                        תיקיות
-                    </button>
-                    <button onclick="state.settingsTab='contacts'; render()" class="flex-1 py-3 px-2 rounded-t-2xl text-lg font-extrabold border-b-4 transition-colors ${tab === 'contacts' ? 'border-blue-700 text-blue-800 bg-blue-50' : 'border-transparent text-slate-600 hover:bg-slate-100'}">
-                        אנשי קשר
-                    </button>
-                    <button onclick="state.settingsTab='display'; render()" class="flex-1 py-3 px-2 rounded-t-2xl text-lg font-extrabold border-b-4 transition-colors ${tab === 'display' ? 'border-blue-700 text-blue-800 bg-blue-50' : 'border-transparent text-slate-600 hover:bg-slate-100'}">
-                        תצוגה וגיבוי
-                    </button>
-                </nav>
+                state.contactFormAction = 'call';
+                saveData();
+                render();
+            }
 
-                <!-- Tab Content -->
-                <main class="p-4 flex-1 space-y-6">
-                    ${tab === 'folders' ? renderSettingsFoldersTab() : ''}
-                    ${tab === 'contacts' ? renderSettingsContactsTab() : ''}
-                    ${tab === 'display' ? renderSettingsDisplayTab() : ''}
-                </main>
-            `;
-        }
+            function moveContact(index, direction) {
+                const folder = getSelectedSettingsFolder();
+                if (!folder) return;
+                const target = index + direction;
+                if (target < 0 || target >= folder.contacts.length) return;
+                const tmp = folder.contacts[index];
+                folder.contacts[index] = folder.contacts[target];
+                folder.contacts[target] = tmp;
+                saveData();
+                render();
+            }
 
-        function renderSettingsFoldersTab() {
-            return `
-                <!-- Add Folder Card -->
-                <section class="bg-white rounded-3xl p-5 shadow-sm border-2 border-slate-200">
-                    <h2 class="text-xl font-extrabold text-slate-900 mb-4">הוספת תיקייה חדשה</h2>
-                    <form onsubmit="addFolder(event)" class="space-y-4">
-                        <div>
-                            <label class="block text-base font-bold text-slate-700 mb-1">שם התיקייה</label>
-                            <input id="new-folder-name" type="text" placeholder="לדוגמה: משפחה, רופאים..." class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none text-lg font-bold" required>
-                        </div>
-                        <div>
-                            <label class="block text-base font-bold text-slate-700 mb-2">בחר צבע לתיקייה</label>
-                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                                ${Object.entries(FOLDER_COLORS).map(([key, val]) => `
-                                    <button type="button" onclick="state.newFolderColor='${key}'; render()" class="p-3 rounded-2xl ${val.bg} text-white font-bold text-base flex items-center justify-center gap-1 border-4 ${state.newFolderColor === key ? 'border-slate-900 scale-105 shadow-md' : 'border-transparent opacity-80'}">
-                                        ${val.name}
-                                    </button>
-                                `).join('')}
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full py-4 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-xl font-extrabold shadow-md tactile-btn">
-                            + הוסף תיקייה
-                        </button>
-                    </form>
-                </section>
+            function startEditContact(contactId) {
+                const folder = getSelectedSettingsFolder();
+                if (!folder) return;
+                const contact = folder.contacts.find(c => c.id === contactId);
+                if (!contact) return;
+                state.editingContactId = contactId;
+                state.contactFormAction = contact.action;
+                render();
+                const formEl = document.getElementById('contact-form-section');
+                if (formEl) formEl.scrollIntoView({ behavior: 'smooth' });
+            }
 
-                <!-- Existing Folders List -->
-                <section class="space-y-3">
-                    <h2 class="text-xl font-extrabold text-slate-900 px-1">התיקיות הקיימות (${state.data.folders.length})</h2>
-                    ${state.data.folders.map((folder, idx) => {
-                        const c = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
-                        const isEditing = state.editingFolderId === folder.id;
-                        return `
-                            <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-200 space-y-3">
-                                ${isEditing ? `
-                                    <div class="space-y-3">
-                                        <input id="edit-folder-name-${folder.id}" type="text" value="${escapeHtml(folder.name)}" class="w-full p-3 rounded-xl border-2 border-blue-600 text-lg font-bold">
-                                        <div class="flex flex-wrap gap-2">
-                                            ${Object.entries(FOLDER_COLORS).map(([key, val]) => `
-                                                <button type="button" onclick="updateFolderColor('${folder.id}', '${key}')" class="px-3 py-2 rounded-xl ${val.bg} text-white text-sm font-bold border-2 ${folder.color === key ? 'border-slate-900' : 'border-transparent opacity-70'}">
-                                                    ${val.name}
-                                                </button>
-                                            `).join('')}
-                                        </div>
-                                        <div class="flex gap-2">
-                                            <button onclick="saveEditFolder('${folder.id}')" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white font-extrabold text-lg">שמור</button>
-                                            <button onclick="state.editingFolderId=null; render()" class="flex-1 py-3 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-lg">ביטול</button>
-                                        </div>
-                                    </div>
-                                ` : `
-                                    <div class="flex items-center justify-between gap-3">
-                                        <div class="flex items-center gap-3 min-w-0">
-                                            <span class="w-6 h-6 rounded-full ${c.bg} shrink-0"></span>
-                                            <div class="truncate">
-                                                <div class="text-xl font-extrabold text-slate-900 truncate">${escapeHtml(folder.name)}</div>
-                                                <div class="text-sm font-bold text-slate-500">${folder.contacts.length} אנשי קשר</div>
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center gap-1 shrink-0">
-                                            <button onclick="moveFolder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-800 font-bold" title="הזז למעלה">▲</button>
-                                            <button onclick="moveFolder(${idx}, 1)" ${idx === state.data.folders.length - 1 ? 'disabled' : ''} class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-slate-800 font-bold" title="הזז למטה">▼</button>
-                                        </div>
-                                    </div>
-                                    <div class="flex gap-2 pt-2 border-t border-slate-100">
-                                        <button onclick="state.settingsFolderId='${folder.id}'; state.settingsTab='contacts'; render()" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-50 text-blue-800 font-extrabold text-base border border-blue-200">אנשי קשר</button>
-                                        <button onclick="startEditFolder('${folder.id}')" class="py-2.5 px-4 rounded-xl bg-slate-100 text-slate-800 font-extrabold text-base">ערוך</button>
-                                        <button onclick="confirmDeleteFolder('${folder.id}')" class="py-2.5 px-4 rounded-xl bg-red-50 text-red-700 font-extrabold text-base border border-red-200">מחק</button>
-                                    </div>
-                                `}
-                            </div>
-                        `;
-                    }).join('')}
-                </section>
-            `;
-        }
+            function toggleContactAction(contactId) {
+                const folder = getSelectedSettingsFolder();
+                if (!folder) return;
+                const contact = folder.contacts.find(c => c.id === contactId);
+                if (!contact) return;
+                contact.action = contact.action === 'call' ? 'whatsapp' : 'call';
+                saveData();
+                showToast('הפעולה שונתה ל' + (contact.action === 'call' ? 'שיחת טלפון' : 'ווטסאפ'));
+                render();
+            }
 
-        function renderSettingsContactsTab() {
-            const folder = getSelectedSettingsFolder();
-            if (!folder) {
+            function confirmDeleteContact(contactId) {
+                const folder = getSelectedSettingsFolder();
+                if (!folder) return;
+                const contact = folder.contacts.find(c => c.id === contactId);
+                if (!contact) return;
+                openConfirmModal(
+                    'מחיקת איש קשר',
+                    'האם למחוק את "' + contact.name + '" מהתיקייה "' + folder.name + '"?',
+                    function () {
+                        folder.contacts = folder.contacts.filter(c => c.id !== contactId);
+                        if (state.editingContactId === contactId) {
+                            state.editingContactId = null;
+                        }
+                        saveData();
+                        showToast('איש הקשר נמחק');
+                        render();
+                    }
+                );
+            }
+
+            /* =========================================================
+               Display & Backup Settings
+               ========================================================= */
+            function setTextSize(sizeKey) {
+                if (!TEXT_SIZES[sizeKey]) return;
+                state.data.textSize = sizeKey;
+                saveData();
+                applyTextSize();
+                showToast('גודל הטקסט שונה ל: ' + TEXT_SIZES[sizeKey].label);
+                render();
+            }
+
+            function exportBackup() {
+                try {
+                    const jsonStr = JSON.stringify(state.data, null, 2);
+                    const blob = new Blob([jsonStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'folder-dialer-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('קובץ הגיבוי הורד בהצלחה');
+                } catch (e) {
+                    showToast('שגיאה ביצירת הגיבוי');
+                }
+            }
+
+            function importBackup(event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (!parsed || !Array.isArray(parsed.folders)) {
+                            throw new Error('Invalid');
+                        }
+                        state.data = sanitizeData(parsed);
+                        state.settingsFolderId = state.data.folders.length ? state.data.folders[0].id : null;
+                        saveLastFolderId(null);
+                        saveData();
+                        applyTextSize();
+                        showToast('הנתונים שוחזרו בהצלחה!');
+                        render();
+                    } catch (err) {
+                        showToast('קובץ הגיבוי אינו תקין');
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            }
+
+            function resetAllData() {
+                safeStorageRemove(STORAGE_KEY);
+                safeStorageRemove(LAST_FOLDER_KEY);
+                state.data = getDefaultData();
+                state.view = 'folders';
+                state.activeFolderId = null;
+                state.settingsFolderId = state.data.folders[0].id;
+                saveData();
+                render();
+                showToast('הנתונים אופסו לברירת המחדל');
+            }
+
+            /* =========================================================
+               View Renderers
+               ========================================================= */
+            function renderFoldersView() {
+                const folders = state.data.folders;
                 return `
-                    <div class="bg-white rounded-3xl p-6 text-center border-2 border-slate-200">
-                        <p class="text-xl font-bold text-slate-700 mb-4">יש ליצור לפחות תיקייה אחת לפני הוספת אנשי קשר.</p>
-                        <button onclick="state.settingsTab='folders'; render()" class="bg-blue-700 text-white px-6 py-3 rounded-2xl font-extrabold text-lg">עבור לניהול תיקיות</button>
-                    </div>
+                    <header class="top-header">
+                        <h1>חייגן תיקיות</h1>
+                        <button type="button" class="header-action-btn tactile-btn" onclick="window.__app.openSettings('folders')">
+                            ${ICONS.settings}
+                            <span>הגדרות</span>
+                        </button>
+                    </header>
+                    <main class="main-content">
+                        ${folders.length === 0 ? `
+                            <div class="empty-card">
+                                <h2 style="margin:0 0 10px; font-size:24px; font-weight:900;">אין עדיין תיקיות</h2>
+                                <p style="margin:0 0 20px; font-size:18px; color:#475569;">לחץ על "הגדרות" כדי ליצור תיקיות ולהוסיף אנשי קשר.</p>
+                                <button type="button" class="btn-primary tactile-btn" onclick="window.__app.openSettings('folders')">פתח הגדרות</button>
+                            </div>
+                        ` : `
+                            <div class="folders-grid">
+                                ${folders.map(folder => {
+                                    const c = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
+                                    return `
+                                        <button type="button" class="scaled-card-btn folder-card-btn tactile-btn" style="border-color: ${c.hex};" onclick="window.__app.openFolder('${escapeHtml(folder.id)}')">
+                                            <div class="scaled-folder-icon" style="background-color: ${c.hex};">
+                                                ${ICONS.folder}
+                                            </div>
+                                            <div class="card-text-wrap">
+                                                <div class="readable-title">${escapeHtml(folder.name)}</div>
+                                            </div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </main>
                 `;
             }
 
-            const supportsContactPicker = ('contacts' in navigator && 'ContactsManager' in window);
-            const editingContact = state.editingContactId
-                ? folder.contacts.find(c => c.id === state.editingContactId)
-                : null;
+            function renderContactsView() {
+                const folder = state.data.folders.find(f => f.id === state.activeFolderId);
+                if (!folder) {
+                    state.view = 'folders';
+                    state.activeFolderId = null;
+                    saveLastFolderId(null);
+                    return renderFoldersView();
+                }
+                const c = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
 
-            return `
-                <!-- Folder Selector -->
-                <section class="bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-200">
-                    <label class="block text-base font-extrabold text-slate-700 mb-2">בחר תיקייה לעריכה:</label>
-                    <select onchange="state.settingsFolderId=this.value; state.editingContactId=null; render()" class="w-full p-4 rounded-2xl border-2 border-blue-600 bg-blue-50 text-xl font-extrabold text-slate-900 focus:outline-none">
-                        ${state.data.folders.map(f => `
-                            <option value="${f.id}" ${f.id === folder.id ? 'selected' : ''}>
-                                ${escapeHtml(f.name)} (${f.contacts.length} אנשי קשר)
-                            </option>
-                        `).join('')}
-                    </select>
-                </section>
-
-                <!-- Phonebook Import Section -->
-                <section class="bg-white rounded-3xl p-5 shadow-sm border-2 border-slate-200">
-                    <button onclick="importFromPhonebook()" class="w-full py-4 px-5 rounded-2xl bg-indigo-700 hover:bg-indigo-800 text-white text-xl font-extrabold shadow-md flex items-center justify-center gap-3 tactile-btn">
-                        ${ICONS.contactsBook}
-                        <span>ייבוא מאנשי הקשר בטלפון</span>
-                    </button>
-                    ${!supportsContactPicker ? `
-                        <p class="mt-3 text-sm font-semibold text-slate-600 bg-slate-100 p-3 rounded-xl leading-relaxed">
-                            💡 שים לב: ייבוא ישיר מספר הטלפונים פועל בדפדפן <strong>Chrome באנדרואיד</strong> (בחיבור מאובטח HTTPS). בדפדפן הנוכחי ניתן להוסיף אנשי קשר ידנית בטופס למטה.
-                        </p>
-                    ` : `
-                        <p class="mt-2 text-sm font-semibold text-emerald-700 text-center">
-                            ✓ המכשיר שלך תומך בייבוא ישיר מספר הטלפונים!
-                        </p>
-                    `}
-                </section>
-
-                <!-- Manual Add / Edit Contact Form -->
-                <section id="contact-form-section" class="bg-white rounded-3xl p-5 shadow-sm border-2 ${editingContact ? 'border-amber-500' : 'border-slate-200'}">
-                    <h2 class="text-xl font-extrabold text-slate-900 mb-4">
-                        ${editingContact ? `עריכת איש קשר: ${escapeHtml(editingContact.name)}` : `הוספת איש קשר לתיקייה "${escapeHtml(folder.name)}"`}
-                    </h2>
-                    <form onsubmit="saveContactForm(event)" class="space-y-4">
-                        <div>
-                            <label class="block text-base font-bold text-slate-700 mb-1">שם איש הקשר</label>
-                            <input id="contact-name-input" type="text" value="${editingContact ? escapeHtml(editingContact.name) : ''}" placeholder="לדוגמה: דני, אמא..." class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none text-lg font-bold" required>
-                        </div>
-                        <div>
-                            <label class="block text-base font-bold text-slate-700 mb-1">מספר טלפון</label>
-                            <input id="contact-phone-input" type="tel" dir="ltr" value="${editingContact ? escapeHtml(editingContact.phone) : ''}" placeholder="050-1234567" class="w-full p-4 rounded-2xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none text-lg font-bold text-right" required>
-                        </div>
-                        <div>
-                            <label class="block text-base font-bold text-slate-700 mb-2">פעולה בלחיצה על הכפתור:</label>
-                            <div class="grid grid-cols-2 gap-3">
-                                <button type="button" onclick="state.contactFormAction='call'; render()" class="py-4 px-3 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2 border-4 transition-all ${state.contactFormAction === 'call' ? 'bg-blue-700 text-white border-blue-900 shadow-md' : 'bg-slate-100 text-slate-700 border-transparent'}">
-                                    ${ICONS.phoneSmall}
-                                    <span>שיחת טלפון</span>
-                                </button>
-                                <button type="button" onclick="state.contactFormAction='whatsapp'; render()" class="py-4 px-3 rounded-2xl font-extrabold text-lg flex items-center justify-center gap-2 border-4 transition-all ${state.contactFormAction === 'whatsapp' ? 'bg-green-700 text-white border-green-900 shadow-md' : 'bg-slate-100 text-slate-700 border-transparent'}">
-                                    ${ICONS.whatsappSmall}
-                                    <span>שיחת ווטסאפ</span>
-                                </button>
+                return `
+                    <header class="folder-header" style="background-color: ${c.hex};">
+                        <button type="button" class="big-back-btn tactile-btn" onclick="window.__app.goHome(true)">
+                            ${ICONS.back}
+                            <span>חזרה לתיקיות</span>
+                        </button>
+                        <div class="folder-header-title">תיקייה: ${escapeHtml(folder.name)}</div>
+                    </header>
+                    <main class="main-content">
+                        ${folder.contacts.length === 0 ? `
+                            <div class="empty-card">
+                                <h2 style="margin:0 0 10px; font-size:24px; font-weight:900;">התיקייה ריקה</h2>
+                                <p style="margin:0 0 20px; font-size:18px; color:#475569;">ניתן להוסיף אנשי קשר לתיקייה זו דרך מסך ההגדרות.</p>
+                                <button type="button" class="btn-primary tactile-btn" onclick="window.__app.openSettings('contacts', '${escapeHtml(folder.id)}')">הוסף אנשי קשר</button>
                             </div>
-                        </div>
-                        <div class="flex gap-3 pt-2">
-                            <button type="submit" class="flex-1 py-4 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white text-xl font-extrabold shadow-md tactile-btn">
-                                ${editingContact ? 'שמור שינויים' : '+ הוסף איש קשר'}
-                            </button>
-                            ${editingContact ? `
-                                <button type="button" onclick="cancelEditContact()" class="py-4 px-5 rounded-2xl bg-slate-200 text-slate-800 text-lg font-extrabold">ביטול</button>
-                            ` : ''}
-                        </div>
-                    </form>
-                </section>
+                        ` : `
+                            <div class="contacts-grid">
+                                ${folder.contacts.map(contact => {
+                                    const isWa = contact.action === 'whatsapp';
+                                    const accent = isWa ? '#15803D' : '#1D4ED8';
+                                    const actionLabel = isWa ? 'שיחת ווטסאפ' : 'שיחת טלפון';
+                                    const icon = isWa ? ICONS.whatsapp : ICONS.phone;
+                                    return `
+                                        <button type="button" class="scaled-card-btn contact-card-btn tactile-btn" style="border-color: ${accent};" aria-label="${escapeHtml(contact.name)} - ${actionLabel}" onclick="window.__app.triggerContactAction('${escapeHtml(folder.id)}', '${escapeHtml(contact.id)}')">
+                                            <div class="card-text-wrap">
+                                                <div class="readable-title">${escapeHtml(contact.name)}</div>
+                                            </div>
+                                            <div class="scaled-contact-icon" style="background-color: ${accent};">
+                                                ${icon}
+                                            </div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </main>
+                `;
+            }
 
-                <!-- Contacts List in Selected Folder -->
-                <section class="space-y-3">
-                    <h2 class="text-xl font-extrabold text-slate-900 px-1">אנשי קשר בתיקייה (${folder.contacts.length})</h2>
-                    ${folder.contacts.length === 0 ? `
-                        <p class="text-slate-500 font-bold text-center py-4">אין עדיין אנשי קשר בתיקייה זו.</p>
-                    ` : folder.contacts.map(contact => {
-                        const isWa = contact.action === 'whatsapp';
-                        return `
-                            <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-slate-200 space-y-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="text-xl font-extrabold text-slate-900 truncate">${escapeHtml(contact.name)}</div>
-                                        <div class="text-base font-bold text-slate-500" dir="ltr">${escapeHtml(contact.phone)}</div>
+            function renderSettingsView() {
+                const tab = state.settingsTab;
+                return `
+                    <header class="top-header">
+                        <h1>מצב הגדרות</h1>
+                        <button type="button" class="header-action-btn done-btn tactile-btn" onclick="window.__app.goHome(false)">
+                            סיום וחזרה
+                        </button>
+                    </header>
+                    <nav class="settings-tabs">
+                        <button type="button" class="tab-btn ${tab === 'folders' ? 'active' : ''}" onclick="window.__app.setSettingsTab('folders')">תיקיות</button>
+                        <button type="button" class="tab-btn ${tab === 'contacts' ? 'active' : ''}" onclick="window.__app.setSettingsTab('contacts')">אנשי קשר</button>
+                        <button type="button" class="tab-btn ${tab === 'display' ? 'active' : ''}" onclick="window.__app.setSettingsTab('display')">תצוגה וגיבוי</button>
+                    </nav>
+                    <main class="main-content">
+                        <div class="settings-stack">
+                            ${tab === 'folders' ? renderSettingsFoldersTab() : ''}
+                            ${tab === 'contacts' ? renderSettingsContactsTab() : ''}
+                            ${tab === 'display' ? renderSettingsDisplayTab() : ''}
+                        </div>
+                    </main>
+                `;
+            }
+
+            function renderSettingsFoldersTab() {
+                return `
+                    <section class="panel-card">
+                        <h2 class="panel-title">הוספת תיקייה חדשה</h2>
+                        <form onsubmit="window.__app.addFolder(event)">
+                            <div class="form-group">
+                                <label class="form-label" for="new-folder-name">שם התיקייה</label>
+                                <input id="new-folder-name" class="form-input" type="text" placeholder="לדוגמה: משפחה, רופאים..." required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">בחר צבע לתיקייה</label>
+                                <div class="color-grid">
+                                    ${Object.entries(FOLDER_COLORS).map(([key, val]) => `
+                                        <button type="button" class="color-chip ${state.newFolderColor === key ? 'selected' : ''}" style="background-color: ${val.hex};" onclick="window.__app.setNewFolderColor('${key}')">${val.name}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-primary tactile-btn">+ הוסף תיקייה</button>
+                        </form>
+                    </section>
+
+                    <section class="settings-stack">
+                        <h2 class="panel-title" style="margin-bottom:0;">התיקיות הקיימות (${state.data.folders.length})</h2>
+                        ${state.data.folders.map((folder, idx) => {
+                            const c = FOLDER_COLORS[folder.color] || FOLDER_COLORS.blue;
+                            const isEditing = state.editingFolderId === folder.id;
+                            if (isEditing) {
+                                return `
+                                    <div class="panel-card editing">
+                                        <div class="form-group">
+                                            <input id="edit-folder-name-${escapeHtml(folder.id)}" class="form-input" type="text" value="${escapeHtml(folder.name)}">
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="color-grid">
+                                                ${Object.entries(FOLDER_COLORS).map(([key, val]) => `
+                                                    <button type="button" class="color-chip ${folder.color === key ? 'selected' : ''}" style="background-color: ${val.hex};" onclick="window.__app.updateFolderColor('${escapeHtml(folder.id)}', '${key}')">${val.name}</button>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                        <div class="item-actions-row" style="border:none; padding-top:0;">
+                                            <button type="button" class="btn-success tactile-btn" onclick="window.__app.saveEditFolder('${escapeHtml(folder.id)}')">שמור</button>
+                                            <button type="button" class="btn-secondary tactile-btn" onclick="window.__app.cancelEditFolder()">ביטול</button>
+                                        </div>
                                     </div>
-                                    <button onclick="toggleContactAction('${contact.id}')" class="px-4 py-2.5 rounded-xl font-extrabold text-base flex items-center gap-2 shrink-0 tactile-btn ${isWa ? 'bg-green-100 text-green-800 border-2 border-green-600' : 'bg-blue-100 text-blue-800 border-2 border-blue-600'}" title="לחץ להחלפת סוג הפעולה">
-                                        ${isWa ? ICONS.whatsappSmall : ICONS.phoneSmall}
-                                        <span>${isWa ? 'ווטסאפ' : 'טלפון'}</span>
+                                `;
+                            }
+                            return `
+                                <div class="list-item-card">
+                                    <div class="list-item-top">
+                                        <div class="list-item-info">
+                                            <span class="color-dot" style="background-color: ${c.hex};"></span>
+                                            <div style="min-width:0;">
+                                                <div class="item-name">${escapeHtml(folder.name)}</div>
+                                                <div class="item-sub">${folder.contacts.length} אנשי קשר</div>
+                                            </div>
+                                        </div>
+                                        <div class="reorder-group">
+                                            <button type="button" class="reorder-btn" ${idx === 0 ? 'disabled' : ''} onclick="window.__app.moveFolder(${idx}, -1)" title="הזז למעלה">▲</button>
+                                            <button type="button" class="reorder-btn" ${idx === state.data.folders.length - 1 ? 'disabled' : ''} onclick="window.__app.moveFolder(${idx}, 1)" title="הזז למטה">▼</button>
+                                        </div>
+                                    </div>
+                                    <div class="item-actions-row">
+                                        <button type="button" class="btn-blue-soft tactile-btn" onclick="window.__app.openSettings('contacts', '${escapeHtml(folder.id)}')">אנשי קשר</button>
+                                        <button type="button" class="btn-secondary tactile-btn" onclick="window.__app.startEditFolder('${escapeHtml(folder.id)}')">ערוך</button>
+                                        <button type="button" class="btn-danger-soft tactile-btn" onclick="window.__app.confirmDeleteFolder('${escapeHtml(folder.id)}')">מחק</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </section>
+                `;
+            }
+
+            function renderSettingsContactsTab() {
+                const folder = getSelectedSettingsFolder();
+                if (!folder) {
+                    return `
+                        <div class="empty-card">
+                            <p style="font-size:19px; font-weight:800; margin-bottom:16px;">יש ליצור לפחות תיקייה אחת לפני הוספת אנשי קשר.</p>
+                            <button type="button" class="btn-primary tactile-btn" onclick="window.__app.setSettingsTab('folders')">עבור לניהול תיקיות</button>
+                        </div>
+                    `;
+                }
+
+                const supportsPicker = ('contacts' in navigator && 'ContactsManager' in window);
+                const editingContact = state.editingContactId
+                    ? folder.contacts.find(c => c.id === state.editingContactId)
+                    : null;
+
+                return `
+                    <section class="panel-card">
+                        <label class="form-label" for="settings-folder-select">בחר תיקייה לעריכה:</label>
+                        <select id="settings-folder-select" class="form-select" onchange="window.__app.selectSettingsFolder(this.value)">
+                            ${state.data.folders.map(f => `
+                                <option value="${escapeHtml(f.id)}" ${f.id === folder.id ? 'selected' : ''}>
+                                    ${escapeHtml(f.name)} (${f.contacts.length} אנשי קשר)
+                                </option>
+                            `).join('')}
+                        </select>
+                    </section>
+
+                    <section class="panel-card">
+                        <button type="button" class="btn-primary btn-indigo tactile-btn" onclick="window.__app.importFromPhonebook()">
+                            ${ICONS.contactsBook}
+                            <span>ייבוא מאנשי הקשר בטלפון</span>
+                        </button>
+                        <div class="info-box">
+                            ${supportsPicker
+                                ? '✓ המכשיר שלך תומך בייבוא ישיר מספר הטלפונים!'
+                                : '💡 ייבוא ישיר מספר הטלפונים פועל בדפדפן Chrome באנדרואיד (בחיבור מאובטח HTTPS). בדפדפן הנוכחי ניתן להוסיף אנשי קשר ידנית בטופס למטה.'}
+                        </div>
+                    </section>
+
+                    <section id="contact-form-section" class="panel-card ${editingContact ? 'editing' : ''}">
+                        <h2 class="panel-title">
+                            ${editingContact ? 'עריכת איש קשר: ' + escapeHtml(editingContact.name) : 'הוספת איש קשר לתיקייה "' + escapeHtml(folder.name) + '"'}
+                        </h2>
+                        <form onsubmit="window.__app.saveContactForm(event)">
+                            <div class="form-group">
+                                <label class="form-label" for="contact-name-input">שם איש הקשר</label>
+                                <input id="contact-name-input" class="form-input" type="text" value="${editingContact ? escapeHtml(editingContact.name) : ''}" placeholder="לדוגמה: דני, אמא..." required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="contact-phone-input">מספר טלפון</label>
+                                <input id="contact-phone-input" class="form-input" type="tel" dir="ltr" style="text-align:right;" value="${editingContact ? escapeHtml(editingContact.phone) : ''}" placeholder="050-1234567" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">פעולה בלחיצה על הכפתור:</label>
+                                <div class="action-toggle-grid">
+                                    <button type="button" class="action-choice-btn ${state.contactFormAction === 'call' ? 'active-call' : ''}" onclick="window.__app.setContactFormAction('call')">
+                                        ${ICONS.phoneSmall}
+                                        <span>שיחת טלפון</span>
+                                    </button>
+                                    <button type="button" class="action-choice-btn ${state.contactFormAction === 'whatsapp' ? 'active-wa' : ''}" onclick="window.__app.setContactFormAction('whatsapp')">
+                                        ${ICONS.whatsappSmall}
+                                        <span>שיחת ווטסאפ</span>
                                     </button>
                                 </div>
-                                <div class="flex gap-2 pt-2 border-t border-slate-100">
-                                    <button onclick="startEditContact('${contact.id}')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-800 font-extrabold text-base">ערוך</button>
-                                    <button onclick="confirmDeleteContact('${contact.id}')" class="flex-1 py-2.5 rounded-xl bg-red-50 text-red-700 font-extrabold text-base border border-red-200">מחק</button>
-                                </div>
                             </div>
-                        `;
-                    }).join('')}
-                </section>
-            `;
-        }
+                            <div style="display:flex; gap:10px;">
+                                <button type="submit" class="btn-primary tactile-btn" style="flex:1;">
+                                    ${editingContact ? 'שמור שינויים' : '+ הוסף איש קשר'}
+                                </button>
+                                ${editingContact ? `
+                                    <button type="button" class="btn-secondary tactile-btn" onclick="window.__app.cancelEditContact()">ביטול</button>
+                                ` : ''}
+                            </div>
+                        </form>
+                    </section>
 
-        function renderSettingsDisplayTab() {
-            const currentSize = state.data.textSize;
-            return `
-                <!-- Text Size Selector -->
-                <section class="bg-white rounded-3xl p-5 shadow-sm border-2 border-slate-200 space-y-4">
-                    <h2 class="text-xl font-extrabold text-slate-900">גודל טקסט בכפתורים (לקריאה מ-60 ס״מ)</h2>
-                    <div class="grid grid-cols-1 gap-3">
+                    <section class="settings-stack">
+                        <h2 class="panel-title" style="margin-bottom:0;">אנשי קשר בתיקייה (${folder.contacts.length})</h2>
+                        ${folder.contacts.length === 0 ? `
+                            <p style="text-align:center; color:#64748B; font-weight:700;">אין עדיין אנשי קשר בתיקייה זו.</p>
+                        ` : folder.contacts.map((contact, idx) => {
+                            const isWa = contact.action === 'whatsapp';
+                            return `
+                                <div class="list-item-card">
+                                    <div class="list-item-top">
+                                        <div style="min-width:0; flex:1;">
+                                            <div class="item-name">${escapeHtml(contact.name)}</div>
+                                            <div class="item-sub" dir="ltr" style="text-align:right;">${escapeHtml(contact.phone)}</div>
+                                        </div>
+                                        <button type="button" class="badge-toggle tactile-btn ${isWa ? 'badge-wa' : 'badge-call'}" onclick="window.__app.toggleContactAction('${escapeHtml(contact.id)}')" title="לחץ להחלפת פעולה">
+                                            ${isWa ? ICONS.whatsappSmall : ICONS.phoneSmall}
+                                            <span>${isWa ? 'ווטסאפ' : 'טלפון'}</span>
+                                        </button>
+                                        <div class="reorder-group">
+                                            <button type="button" class="reorder-btn" ${idx === 0 ? 'disabled' : ''} onclick="window.__app.moveContact(${idx}, -1)" title="הזז למעלה">▲</button>
+                                            <button type="button" class="reorder-btn" ${idx === folder.contacts.length - 1 ? 'disabled' : ''} onclick="window.__app.moveContact(${idx}, 1)" title="הזז למטה">▼</button>
+                                        </div>
+                                    </div>
+                                    <div class="item-actions-row">
+                                        <button type="button" class="btn-secondary tactile-btn" onclick="window.__app.startEditContact('${escapeHtml(contact.id)}')">ערוך</button>
+                                        <button type="button" class="btn-danger-soft tactile-btn" onclick="window.__app.confirmDeleteContact('${escapeHtml(contact.id)}')">מחק</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </section>
+                `;
+            }
+
+            function renderSettingsDisplayTab() {
+                const currentSize = state.data.textSize;
+                return `
+                    <section class="panel-card">
+                        <h2 class="panel-title">גודל טקסט וכפתורים</h2>
                         ${Object.entries(TEXT_SIZES).map(([key, cfg]) => `
-                            <button onclick="setTextSize('${key}')" class="w-full p-4 rounded-2xl border-4 text-right flex items-center justify-between tactile-btn ${currentSize === key ? 'border-blue-700 bg-blue-50' : 'border-slate-200 bg-white'}">
-                                <span class="text-xl font-extrabold text-slate-900">${cfg.label}</span>
-                                <span style="font-size: ${cfg.fontSize}; font-weight: 800;" class="text-blue-800 leading-none">אבג</span>
+                            <button type="button" class="size-option-btn tactile-btn ${currentSize === key ? 'selected' : ''}" onclick="window.__app.setTextSize('${key}')">
+                                <span style="font-size:18px; font-weight:800; color:#0F172A;">${cfg.label}</span>
+                                <span style="font-size:${cfg.fontSize}; font-weight:900; color:#1D4ED8; line-height:1;">אבג</span>
                             </button>
                         `).join('')}
-                    </div>
-                </section>
+                    </section>
 
-                <!-- Backup & Restore -->
-                <section class="bg-white rounded-3xl p-5 shadow-sm border-2 border-slate-200 space-y-4">
-                    <h2 class="text-xl font-extrabold text-slate-900">גיבוי ושחזור הגדרות</h2>
-                    <p class="text-base text-slate-600 font-medium">
-                        שמור קובץ גיבוי של כל התיקיות ואנשי הקשר שלך, או שחזר אותם במכשיר חדש.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <button onclick="exportBackup()" class="py-4 px-5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-lg font-extrabold shadow-md tactile-btn">
-                            הורדת גיבוי (JSON)
-                        </button>
-                        <label class="py-4 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-900 text-lg font-extrabold text-center cursor-pointer tactile-btn">
-                            <span>שחזור מגיבוי (JSON)</span>
-                            <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden">
-                        </label>
-                    </div>
-                </section>
+                    <section class="panel-card">
+                        <h2 class="panel-title">גיבוי ושחזור הגדרות</h2>
+                        <p style="margin:0 0 14px; font-size:16px; color:#475569; font-weight:600;">
+                            שמור קובץ גיבוי של כל התיקיות ואנשי הקשר שלך, או שחזר אותם במכשיר חדש.
+                        </p>
+                        <div class="backup-grid">
+                            <button type="button" class="btn-primary btn-dark tactile-btn" onclick="window.__app.exportBackup()">הורדת גיבוי (JSON)</button>
+                            <label class="btn-secondary tactile-btn" style="display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <span>שחזור מגיבוי (JSON)</span>
+                                <input type="file" accept=".json,application/json" style="display:none;" onchange="window.__app.importBackup(event)">
+                            </label>
+                        </div>
+                    </section>
 
-                <!-- Android Home Screen Tip -->
-                <section class="bg-blue-50 rounded-3xl p-5 border-2 border-blue-200">
-                    <h3 class="text-lg font-extrabold text-blue-900 mb-2">📱 התקנה על מסך הבית באנדרואיד</h3>
-                    <p class="text-base text-blue-800 font-medium leading-relaxed">
-                        כדי להשתמש באפליקציה כמו אפליקציה רגילה: פתח אותה בדפדפן Chrome באנדרואיד, לחץ על שלוש הנקודות למעלה (⋮) ובחר <strong>"הוספה למסך הבית"</strong>.
-                    </p>
-                </section>
-            `;
-        }
-
-        // --- Main Render Loop ---
-        function render() {
-            applyTextSize();
-            const appEl = document.getElementById('app');
-            if (state.view === 'folders') {
-                appEl.innerHTML = renderFoldersView();
-            } else if (state.view === 'contacts') {
-                appEl.innerHTML = renderContactsView();
-            } else if (state.view === 'settings') {
-                appEl.innerHTML = renderSettingsView();
+                    <section class="tip-box">
+                        <h3 style="margin:0 0 8px; font-size:18px; font-weight:900;">📱 התקנה על מסך הבית באנדרואיד</h3>
+                        <p style="margin:0; font-size:16px; font-weight:600; line-height:1.5;">
+                            פתח את הקישור בדפדפן Chrome באנדרואיד, לחץ על שלוש הנקודות למעלה (⋮) ובחר <strong>"הוספה למסך הבית"</strong>.
+                        </p>
+                    </section>
+                `;
             }
-        }
 
-        // Initialize application on load
-        render();
+            /* =========================================================
+               Main Render Loop with Fallback Error Boundary
+               ========================================================= */
+            function render() {
+                const appEl = document.getElementById('app');
+                if (!appEl) return;
+                try {
+                    applyTextSize();
+                    if (state.view === 'contacts') {
+                        appEl.innerHTML = renderContactsView();
+                    } else if (state.view === 'settings') {
+                        appEl.innerHTML = renderSettingsView();
+                    } else {
+                        appEl.innerHTML = renderFoldersView();
+                    }
+                } catch (err) {
+                    console.error('Render error:', err);
+                    appEl.innerHTML = `
+                        <div class="error-fallback">
+                            <h2 style="margin:0 0 12px; color:#991B1B; font-size:24px; font-weight:900;">אירעה שגיאה בטעינת המסך</h2>
+                            <p style="margin:0 0 20px; font-size:17px; color:#7F1D1D;">ניתן לאפס את הנתונים המקומיים ולהפעיל מחדש את האפליקציה.</p>
+                            <button type="button" class="btn-primary tactile-btn" style="background-color:#DC2626;" onclick="window.__app.resetAllData()">איפוס נתונים</button>
+                        </div>
+                    `;
+                }
+            }
+
+            /* =========================================================
+               Expose Safe Public API for Inline Event Handlers
+               ========================================================= */
+            window.__app = {
+                openFolder: openFolder,
+                goHome: goHome,
+                openSettings: openSettings,
+                triggerContactAction: triggerContactAction,
+                setSettingsTab: function (tab) { state.settingsTab = tab; render(); },
+                setNewFolderColor: function (c) { state.newFolderColor = c; render(); },
+                addFolder: addFolder,
+                moveFolder: moveFolder,
+                startEditFolder: function (id) { state.editingFolderId = id; render(); },
+                cancelEditFolder: function () { state.editingFolderId = null; render(); },
+                saveEditFolder: saveEditFolder,
+                updateFolderColor: updateFolderColor,
+                confirmDeleteFolder: confirmDeleteFolder,
+                selectSettingsFolder: function (id) { state.settingsFolderId = id; state.editingContactId = null; render(); },
+                importFromPhonebook: importFromPhonebook,
+                setContactFormAction: function (act) { state.contactFormAction = act; render(); },
+                saveContactForm: saveContactForm,
+                moveContact: moveContact,
+                startEditContact: startEditContact,
+                cancelEditContact: function () { state.editingContactId = null; state.contactFormAction = 'call'; render(); },
+                toggleContactAction: toggleContactAction,
+                confirmDeleteContact: confirmDeleteContact,
+                setTextSize: setTextSize,
+                exportBackup: exportBackup,
+                importBackup: importBackup,
+                resetAllData: resetAllData
+            };
+
+            /* =========================================================
+               Safe Initialization
+               ========================================================= */
+            function initApp() {
+                try {
+                    const yesBtn = document.getElementById('confirm-yes');
+                    const noBtn = document.getElementById('confirm-no');
+                    if (yesBtn) {
+                        yesBtn.addEventListener('click', function () {
+                            if (typeof confirmCallback === 'function') confirmCallback();
+                            closeConfirmModal();
+                        });
+                    }
+                    if (noBtn) {
+                        noBtn.addEventListener('click', closeConfirmModal);
+                    }
+
+                    state.data = loadData();
+                    const lastFolderId = getSavedLastFolderId(state.data.folders);
+                    if (lastFolderId) {
+                        state.view = 'contacts';
+                        state.activeFolderId = lastFolderId;
+                    } else {
+                        state.view = 'folders';
+                        state.activeFolderId = null;
+                    }
+                    state.settingsFolderId = state.data.folders.length ? state.data.folders[0].id : null;
+                    render();
+                } catch (err) {
+                    console.error('Init error:', err);
+                    const appEl = document.getElementById('app');
+                    if (appEl) {
+                        appEl.innerHTML = `
+                            <div class="error-fallback">
+                                <h2 style="margin:0 0 12px; color:#991B1B; font-size:24px; font-weight:900;">שגיאה באתחול האפליקציה</h2>
+                                <button type="button" class="btn-primary tactile-btn" style="background-color:#DC2626;" onclick="window.__app.resetAllData()">איפוס נתונים</button>
+                            </div>
+                        `;
+                    }
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
     </script>
 </body>
 </html>
